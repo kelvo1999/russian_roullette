@@ -1,0 +1,113 @@
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Segoe UI,Tahoma,Geneva,Verdana,sans-serif;
+}
+
+body{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(-45deg,#0f172a,#111827,#4f46e5,#06b6d4);
+    background-size:400% 400%;
+    animation:bg 12s ease infinite;
+    overflow:hidden;
+}
+
+@keyframes bg{
+0%{background-position:0% 50%;}
+50%{background-position:100% 50%;}
+100%{background-position:0% 50%;}
+}
+
+.card{
+    width:650px;
+    max-width:95%;
+    padding:30px;
+    border-radius:25px;
+    background:rgba(255,255,255,.08);
+    backdrop-filter:blur(15px);
+    box-shadow:0 0 30px rgba(0,0,0,.35);
+    color:white;
+    text-align:center;
+}
+
+h1{
+    font-size:42px;
+    margin-bottom:10px;
+}
+
+p{
+    opacity:.85;
+}
+
+.score{
+    display:flex;
+    justify-content:space-around;
+    margin:25px 0;
+    font-size:22px;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:18px;
+    margin-top:20px;
+}
+
+.chamber{
+    height:120px;
+    border:none;
+    border-radius:18px;
+    color:white;
+    font-size:34px;
+    cursor:pointer;
+    transition:.25s;
+}
+
+.chamber:hover{
+    transform:scale(1.08);
+}
+
+.chamber:nth-child(1){background:#ef4444;}
+.chamber:nth-child(2){background:#10b981;}
+.chamber:nth-child(3){background:#3b82f6;}
+.chamber:nth-child(4){background:#f59e0b;}
+.chamber:nth-child(5){background:#8b5cf6;}
+.chamber:nth-child(6){background:#ec4899;}
+
+.spin{
+    margin-top:30px;
+    padding:15px 35px;
+    border:none;
+    border-radius:40px;
+    font-size:20px;
+    cursor:pointer;
+    background:white;
+    color:#111827;
+    font-weight:bold;
+}
+
+.status{
+    margin-top:25px;
+    font-size:24px;
+    min-height:40px;
+}
+
+.safe{
+    box-shadow:0 0 30px #00ff99;
+}
+
+.boom{
+    animation:shake .35s infinite;
+}
+
+@keyframes shake{
+0%{transform:translateX(0);}
+25%{transform:translateX(5px);}
+50%{transform:translateX(-5px);}
+75%{transform:translateX(5px);}
+100%{transform:translateX(0);}
+}
