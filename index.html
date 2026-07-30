@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RUSSIAN ROULETTE</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <div class="container">
+        <h1>RUSSIAN ROULETTE</h1>
+        
+        <div class="stats">
+            <div>ROUND <span id="round">1</span></div>
+            <div>STREAK <span id="streak">0</span></div>
+            <div>HIGH <span id="high">0</span></div>
+        </div>
+        
+        <div class="revolver">
+            <canvas id="cylinder" width="420" height="420"></canvas>
+        </div>
+        
+        <div>
+            <button id="spin">SPIN CYLINDER</button>
+            <button id="trigger">PULL TRIGGER</button>
+        </div>
+        
+        <div class="status" id="status">LOAD THE GUN...</div>
+    </div>
+    
+    <div class="blood" id="blood"></div>
+
+  
+</body>
+</html>
