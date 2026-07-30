@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RUSSIAN ROULETTE</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Creepster&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: radial-gradient(circle at center, #1a0000, #000000);
+            color: #ff3333;
+            font-family: 'Press Start 2P', cursive;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        
+        .container {
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+        
+        h1 {
+            font-family: 'Creepster', cursive;
+            font-size: 4.5rem;
+            text-shadow: 0 0 20px #ff0000,
+                         0 0 40px #ff0000,
+                         0 0 60px #8b0000;
+            margin-bottom: 20px;
+            letter-spacing: 8px;
+        }
+        
+        .revolver {
+            width: 420px;
+            height: 420px;
+            margin: 0 auto 30px;
+            position: relative;
+            filter: drop-shadow(0 0 40px #ff0000);
+        }
+        
+        canvas {
+            border: 12px solid #333;
+            border-radius: 50%;
+            background: #111;
+            box-shadow: 0 0 60px #8b0000,
+                        inset 0 0 40px rgba(255, 50, 50, 0.6);
+        }
+        
+        .controls {
+            margin-top: 20px;
+        }
+        
+        button {
+            font-family: 'Press Start 2P', cursive;
+            padding: 18px 42px;
+            margin: 0 12px;
+            font-size: 1.1rem;
+            background: #220000;
+            color: #ff6666;
+            border: 4px solid #ff3333;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            box-shadow: 0 0 20px #ff0000;
+        }
+        
+        button:hover {
+            background: #440000;
+            transform: scale(1.05);
+            box-shadow: 0 0 40px #ff0000;
+        }
+        
+        button:active {
+            transform: scale(0.95);
+        }
+        
+        #trigger {
+            background: #8b0000;
+            border-color: #ff5555;
+            font-size: 1.4rem;
+            padding: 22px 60px;
+        }
+        
+        .status {
+            margin-top: 25px;
+            font-size: 1.3rem;
+            min-height: 60px;
+            text-shadow: 0 0 15px #ff0000;
+        }
+        
+        .chamber-count {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.8);
+            padding: 10px 20px;
+            border: 3px solid #ff3333;
+            font-size: 1rem;
+        }
+        
+        .blood {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, transparent 40%, rgba(139, 0, 0, 0.4) 70%);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.6s;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>RUSSIAN ROULETTE</h1>
+        
+        <div class="revolver">
+            <canvas id="cylinder" width="400" height="400"></canvas>
+            <div class="chamber-count" id="chamber-info">6 CHAMBERS • 1 BULLET</div>
+        </div>
+        
+        <div class="controls">
+            <button id="spin">SPIN CYLINDER</button>
+            <button id="trigger">PULL TRIGGER</button>
+        </div>
+        
+        <div class="status" id="status">LOAD THE GUN...</div>
+    </div>
+    
+    <div class="blood" id="blood"></div>
+
+    <script>
+        const canvas = document.getElementById('cylinder');
+        const ctx = canvas.getContext('2d');
+        const spinBtn = document.getElementById('spin');
+        const triggerBtn = document.getElementById('trigger');
+        const status = document.getElementById('status');
+        const blood = document.getElementById('blood');
+        
+        const CENTER_X = 200;
+        const CENTER_Y = 200;
+        const RADIUS = 160;
+        const CHAMBERS = 6;
+        let angle = 0;
+        let velocity = 0;
+        let isSpinning = false;
+        let bulletPosition = Math.floor(Math.random() * CHAMBERS);
+        let currentChamber = 0;
+        
+        function drawCylinder() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Outer metal ring
+            ctx.save();
+            ctx.translate(CENTER_X, CENTER_Y);
+            ctx.rotate(angle);
+            
+            // Main cylinder body
+            ctx.fillStyle = '#222222';
+            ctx.strokeStyle = '#555555';
+            ctx.lineWidth = 35;
+            ctx.beginPath();
+            ctx.arc(0, 0, RADIUS, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            
+            // Chamber holes
+            for (let i = 0; i < CHAMBERS; i++) {
+                const chamberAngle = (i * (Math.PI * 2)) / CHAMBERS;
+                const x = Math.cos(chamberAngle) * 95;
+                const y = Math.sin(chamberAngle) * 95;
+                
+                // Chamber rim
+                ctx.fillStyle = '#111111';
+                ctx.beginPath();
+                ctx.arc(x, y, 38, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.strokeStyle = '#444444';
+                ctx.lineWidth = 8;
+                ctx.stroke();
+                
+                // Bullet if present
+                if (i === bulletPosition) {
+                    ctx.fillStyle = '#8b0000';
+                    ctx.beginPath();
+                    ctx.arc(x, y, 22, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    ctx.fillStyle = '#ddd';
+                    ctx.beginPath();
+                    ctx.arc(x - 8, y - 8, 8, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    ctx.fillStyle = '#333333';
+                    ctx.beginPath();
+                    ctx.arc(x, y, 22, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+            
+            // Center pin
+            ctx.fillStyle = '#444';
+            ctx.beginPath();
+            ctx.arc(0, 0, 35, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.fillStyle = '#111';
+            ctx.beginPath();
+            ctx.arc(0, 0, 18, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.restore();
+            
+            // Shine effect
+            ctx.save();
+            ctx.translate(CENTER_X, CENTER_Y);
+            ctx.rotate(angle + 0.8);
+            const grad = ctx.createLinearGradient(-180, -180, 180, 180);
+            grad.addColorStop(0, 'rgba(255,255,255,0.15)');
+            grad.addColorStop(0.5, 'rgba(255,255,255,0)');
+            ctx.fillStyle = grad;
+            ctx.fillRect(-200, -200, 400, 400);
+            ctx.restore();
+        }
+        
+        function animate() {
+            if (isSpinning) {
+                angle += velocity;
+                velocity *= 0.985; // friction
+                
+                if (velocity < 0.008) {
+                    velocity = 0;
+                    isSpinning = false;
+                    snapToChamber();
+                    status.textContent = "READY TO PULL...";
+                }
+            }
+            drawCylinder();
+            requestAnimationFrame(animate);
+        }
+        
+        function snapToChamber() {
+            // Snap to nearest chamber
+            const chamberAngle = (Math.PI * 2) / CHAMBERS;
+            let targetAngle = Math.round(angle / chamberAngle) * chamberAngle;
+            angle = targetAngle;
+            
+            currentChamber = Math.round((angle / (Math.PI * 2)) * CHAMBERS) % CHAMBERS;
+        }
+        
+        function startSpin() {
+            if (isSpinning) return;
+            
+            bulletPosition = Math.floor(Math.random() * CHAMBERS); // randomize bullet each spin
+            velocity = 0.45 + Math.random() * 0.25; // fast initial spin
+            isSpinning = true;
+            status.textContent = "SPINNING...";
+            blood.style.opacity = '0';
+        }
+        
+        function pullTrigger() {
+            if (isSpinning) return;
+            
+            snapToChamber();
+            
+            if (currentChamber === bulletPosition) {
+                // BANG!
+                status.innerHTML = `<span style="color:#ff0000; font-size:2rem;">BANG! 💥 YOU DIED</span>`;
+                blood.style.opacity = '0.85';
+                
+                // Shake effect
+                canvas.style.transition = 'transform 80ms';
+                canvas.style.transform = 'rotate(8deg)';
+                setTimeout(() => canvas.style.transform = 'rotate(-8deg)', 80);
+                setTimeout(() => canvas.style.transform = 'rotate(0)', 200);
+                
+                // Reset after death
+                setTimeout(() => {
+                    if (confirm("You died. Play again?")) {
+                        location.reload();
+                    }
+                }, 1800);
+            } else {
+                status.textContent = "CLICK... Empty chamber.";
+                // Advance chamber
+                currentChamber = (currentChamber + 1) % CHAMBERS;
+                angle += (Math.PI * 2) / CHAMBERS;
+            }
+        }
+        
+        // Event listeners
+        spinBtn.addEventListener('click', startSpin);
+        triggerBtn.addEventListener('click', pullTrigger);
+        
+        // Keyboard support
+        document.addEventListener('keydown', e => {
+            if (e.key === ' ' || e.key === 'Enter') {
+                if (!isSpinning) pullTrigger();
+            }
+            if (e.key.toLowerCase() === 's') {
+                startSpin();
+            }
+        });
+        
+        // Initial draw
+        drawCylinder();
+        animate();
+        
+        // Welcome message
+        setTimeout(() => {
+            status.textContent = "PRESS SPIN TO START";
+        }, 800);
+    </script>
+</body>
+</html>
